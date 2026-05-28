@@ -68,6 +68,10 @@ button {
   border-bottom: 1px solid #d9d4cc;
 }
 
+.intro-topline {
+  grid-template-columns: auto 1fr;
+}
+
 .brand {
   font-family: Inter, "PingFang SC", sans-serif;
   font-size: 15px;
@@ -81,6 +85,14 @@ button {
   letter-spacing: 0.12em;
 }
 
+.intro-counter {
+  justify-self: end;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
 .end-button {
   justify-self: end;
   padding: 0;
@@ -88,6 +100,10 @@ button {
   color: #242220;
   font-size: 15px;
   letter-spacing: 0.16em;
+}
+
+.topline-placeholder {
+  justify-self: end;
 }
 
 .switches {
@@ -155,6 +171,13 @@ button {
     inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
+.letter-card.is-intro {
+  display: grid;
+  align-content: center;
+  padding-top: 118px;
+  padding-bottom: 88px;
+}
+
 .letter-card::after {
   content: none;
 }
@@ -175,7 +198,17 @@ button {
   box-shadow:
     0 5px 9px rgba(48, 39, 27, 0.055),
     inset 0 1px 0 rgba(255, 255, 255, 0.76);
+  transform-origin: top center;
   z-index: 2;
+}
+
+.letter-card.is-opening .envelope-flap {
+  animation: openEnvelope 620ms cubic-bezier(0.22, 0.68, 0.24, 1) forwards;
+}
+
+.letter-card.is-opening h1,
+.letter-card.is-opening .letter-footer {
+  animation: letterContentLift 620ms cubic-bezier(0.22, 0.68, 0.24, 1) forwards;
 }
 
 .envelope-flap::after {
@@ -252,18 +285,74 @@ button {
 }
 
 .letter-card h1.long {
-  font-size: clamp(19px, 4.65vw, 24px);
+  max-height: 284px;
+  padding-right: 8px;
+  overflow-y: auto;
+  font-size: clamp(21px, 5vw, 25px);
   line-height: 1.48;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(83, 74, 63, 0.24) transparent;
 }
 
 .letter-card h1.xlong {
-  font-size: clamp(15px, 3.8vw, 17px);
-  line-height: 1.42;
+  max-height: 284px;
+  padding-right: 8px;
+  overflow-y: auto;
+  font-size: clamp(19px, 4.55vw, 22px);
+  line-height: 1.45;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(83, 74, 63, 0.24) transparent;
 }
 
 .letter-card h1.xxlong {
-  font-size: 14px;
+  max-height: 284px;
+  padding-right: 8px;
+  overflow-y: auto;
+  font-size: clamp(17px, 4.05vw, 19px);
+  line-height: 1.42;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(83, 74, 63, 0.24) transparent;
+}
+
+.letter-card h1.long::-webkit-scrollbar,
+.letter-card h1.xlong::-webkit-scrollbar,
+.letter-card h1.xxlong::-webkit-scrollbar {
+  width: 3px;
+}
+
+.letter-card h1.long::-webkit-scrollbar-thumb,
+.letter-card h1.xlong::-webkit-scrollbar-thumb,
+.letter-card h1.xxlong::-webkit-scrollbar-thumb {
+  background: rgba(83, 74, 63, 0.24);
+  border-radius: 99px;
+}
+
+.letter-card h1.intro-text {
+  display: grid;
+  gap: 16px;
+  align-self: center;
+  width: 100%;
+  max-width: 312px;
+  justify-self: center;
+  margin-top: -26px;
+  text-align: center;
+  white-space: normal;
+}
+
+.letter-card h1.intro-text span:first-child {
+  font-size: clamp(26px, 5.9vw, 32px);
+  line-height: 1.2;
+}
+
+.letter-card h1.intro-text span:last-child {
+  font-size: clamp(19px, 4.35vw, 23px);
+  font-weight: 500;
+  letter-spacing: 0.03em;
   line-height: 1.38;
+  white-space: nowrap;
 }
 
 .letter-footer {
@@ -293,6 +382,27 @@ button {
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.12em;
+}
+
+.letter-start-button {
+  min-width: 124px;
+  padding: 11px 18px 12px;
+  border: 1px solid #1c1b1a;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #242220;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+  font-size: 15px;
+  font-weight: 540;
+  letter-spacing: 0.12em;
+  transition:
+    transform 160ms ease,
+    background 160ms ease;
+}
+
+.letter-start-button:disabled {
+  cursor: default;
+  opacity: 0.62;
 }
 
 .feedback {
@@ -334,7 +444,8 @@ button {
 
 .feedback-button:active,
 .switch-option:active,
-.skip-button:active,
+.letter-skip-button:active,
+.letter-start-button:active,
 .end-button:active {
   transform: translateY(1px);
 }
@@ -374,6 +485,37 @@ button {
   right: 23px;
   bottom: 23px;
   display: none;
+}
+
+@keyframes openEnvelope {
+  0% {
+    transform: translateY(0) rotateX(0deg);
+  }
+
+  48% {
+    transform: translateY(-7px) rotateX(62deg);
+  }
+
+  100% {
+    transform: translateY(-12px) rotateX(78deg);
+  }
+}
+
+@keyframes letterContentLift {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  55% {
+    opacity: 0.7;
+    transform: translateY(-8px);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
 }
 
 @media (min-width: 760px) {
@@ -421,6 +563,11 @@ button {
     padding: 90px 28px 27px;
   }
 
+  .letter-card.is-intro {
+    padding-top: 102px;
+    padding-bottom: 82px;
+  }
+
   .letter-card h1 {
     font-size: clamp(25px, 7.5vw, 32px);
   }
@@ -430,15 +577,32 @@ button {
   }
 
   .letter-card h1.long {
-    font-size: clamp(18px, 5.4vw, 22px);
+    max-height: 254px;
+    font-size: clamp(19px, 5.7vw, 23px);
   }
 
   .letter-card h1.xlong {
-    font-size: clamp(14px, 4.2vw, 16px);
+    max-height: 254px;
+    font-size: clamp(17px, 5.1vw, 20px);
   }
 
   .letter-card h1.xxlong {
-    font-size: 13px;
+    max-height: 254px;
+    font-size: clamp(15px, 4.5vw, 18px);
+  }
+
+  .letter-card h1.intro-text {
+    max-width: 278px;
+    gap: 14px;
+    margin-top: -20px;
+  }
+
+  .letter-card h1.intro-text span:first-child {
+    font-size: clamp(24px, 7.2vw, 29px);
+  }
+
+  .letter-card h1.intro-text span:last-child {
+    font-size: clamp(16px, 4.85vw, 20px);
   }
 
   .feedback {

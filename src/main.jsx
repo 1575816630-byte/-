@@ -63,11 +63,10 @@ function App() {
   const [mode, setMode] = useState("混合");
   const [level, setLevel] = useState("轻松");
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [round, setRound] = useState(3);
-  const [feedbackLog, setFeedbackLog] = useState([
-    { text: QUESTIONS[0].text, result: "真不错" },
-    { text: QUESTIONS[1].text, result: "一般般" },
-  ]);
+  const [round, setRound] = useState(0);
+  const [feedbackLog, setFeedbackLog] = useState([]);
+  const [gameStarted, setGameStarted] = useState(false);
+  const [isOpening, setIsOpening] = useState(false);
 
   const currentQuestion = QUESTIONS[questionIndex];
   const letterNumber = String(round).padStart(2, "0");
@@ -81,6 +80,13 @@ function App() {
       : currentQuestion.text.length > 28
         ? "question-text medium"
         : "question-text";
+  const letterCardClass = [
+    "letter-card",
+    gameStarted ? "is-started" : "is-intro",
+    isOpening ? "is-opening" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const reportTone = useMemo(() => {
     const goodCount = feedbackLog.filter((item) => item.result === "真不错").length;
@@ -88,6 +94,19 @@ function App() {
     if (goodCount >= 1) return "正在升温";
     return "慢慢热场";
   }, [feedbackLog]);
+
+  function startGame() {
+    if (isOpening) return;
+
+    setIsOpening(true);
+    window.setTimeout(() => {
+      setRound(1);
+      setQuestionIndex(0);
+      setFeedbackLog([]);
+      setGameStarted(true);
+      setIsOpening(false);
+    }, 620);
+  }
 
   function drawNext(result) {
     setFeedbackLog((log) => [...log, { text: currentQuestion.text, result }]);
@@ -104,12 +123,18 @@ function App() {
   return (
     <main className="scene">
       <section className="phone" aria-label="AFTERS 真心话大冒险抽题页">
-        <header className="topline">
+        <header className={gameStarted ? "topline" : "topline intro-topline"}>
           <span className="brand">AFTERS</span>
-          <span className="counter">已抽 {letterNumber}</span>
-          <button className="end-button" type="button">
-            结束本局
-          </button>
+          <span className={gameStarted ? "counter" : "counter intro-counter"}>
+            {gameStarted ? `已抽 ${letterNumber}` : "下方选择题目类型，开始游戏"}
+          </span>
+          {gameStarted ? (
+            <button className="end-button" type="button">
+              结束本局
+            </button>
+          ) : (
+            <span className="topline-placeholder" aria-hidden="true" />
+          )}
         </header>
 
         <section className="switches" aria-label="抽题设置">
@@ -140,11 +165,9 @@ function App() {
           </div>
         </section>
 
-        <p className="letter-label">
-          LETTER {letterNumber} / {currentQuestion.type} · {level}
-        </p>
+        <p className="letter-label">{gameStarted ? `LETTER ${letterNumber} / ${currentQuestion.type} · ${level}` : "LETTER 00 / 准备中"}</p>
 
-        <article className="letter-card">
+        <article className={letterCardClass}>
           <div className="envelope-flap" aria-hidden="true" />
           <div className="postmark" aria-hidden="true">
             <span>AFTERS</span>
@@ -155,32 +178,47 @@ function App() {
             <span />
           </div>
 
-          <h1 className={questionLengthClass}>{currentQuestion.text}</h1>
+          {gameStarted ? (
+            <h1 className={questionLengthClass}>{currentQuestion.text}</h1>
+          ) : (
+            <h1 className="intro-text">
+              <span>准备好了吗？</span>
+              <span>抽一题，让好玩儿的事发生</span>
+            </h1>
+          )}
 
           <footer className="letter-footer">
-            <button className="letter-skip-button" type="button" onClick={skipQuestion}>
-              跳过这题
-            </button>
+            {gameStarted ? (
+              <button className="letter-skip-button" type="button" onClick={skipQuestion}>
+                跳过这题
+              </button>
+            ) : (
+              <button className="letter-start-button" type="button" onClick={startGame} disabled={isOpening}>
+                {isOpening ? "正在开启" : "开始抽题"}
+              </button>
+            )}
           </footer>
         </article>
 
-        <section className="feedback" aria-label="题目反馈">
-          <h2>这题玩得怎么样？</h2>
-          <p>游戏结束后会生成你们的专属聚会报告</p>
-          <div className="feedback-actions">
-            <button className="feedback-button primary" type="button" onClick={() => drawNext("真不错")}>
-              真不错
-            </button>
-            <button className="feedback-button secondary" type="button" onClick={() => drawNext("一般般")}>
-              一般般
-            </button>
-          </div>
-          <div className="next-hint">
-            <span />
-            <em>点一下进入下一题</em>
-            <span />
-          </div>
-        </section>
+        {gameStarted && (
+          <section className="feedback" aria-label="题目反馈">
+            <h2>这题玩得怎么样？</h2>
+            <p>游戏结束后会生成你们的专属聚会报告</p>
+            <div className="feedback-actions">
+              <button className="feedback-button primary" type="button" onClick={() => drawNext("真不错")}>
+                真不错
+              </button>
+              <button className="feedback-button secondary" type="button" onClick={() => drawNext("一般般")}>
+                一般般
+              </button>
+            </div>
+            <div className="next-hint">
+              <span />
+              <em>点一下进入下一题</em>
+              <span />
+            </div>
+          </section>
+        )}
 
         <aside className="report-chip" aria-label="当前报告状态">
           <span>报告关键词</span>
